@@ -409,7 +409,7 @@ if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html
 if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
 if(document.fonts&&document.fonts.ready)await document.fonts.ready;
 const el=document.getElementById('bingo');const prevW=el.style.width,prevM=el.style.maxWidth;el.style.width='680px';el.style.maxWidth='none';
-let st=document.getElementById('pdfmode-css');if(!st){st=document.createElement('style');st.id='pdfmode-css';st.textContent='#bingo.pdfmode .ok{display:none!important}#bingo.pdfmode .ce:empty::before{content:""!important}#bingo.pdfmode{border-radius:0!important}';document.head.appendChild(st)}
+let st=document.getElementById('pdfmode-css');if(!st){st=document.createElement('style');st.id='pdfmode-css';st.textContent='#bingo.pdfmode .ok{display:none!important}#bingo.pdfmode .ce:empty::before{content:""!important}#bingo.pdfmode{border-radius:0!important}#bingo.pdfmode .bh .y{line-height:1.12!important;padding-bottom:4px}#bingo.pdfmode .bh .t{line-height:1.25!important}#bingo.pdfmode .bh .sb{line-height:1.4!important}';document.head.appendChild(st)}
 el.classList.add('pdfmode');
 let cv;try{cv=await html2canvas(el,{scale:2,backgroundColor:null,useCORS:true,windowWidth:1200})}finally{el.classList.remove('pdfmode');el.style.width=prevW;el.style.maxWidth=prevM}
 const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
