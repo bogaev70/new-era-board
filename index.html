@@ -332,7 +332,7 @@ body.th{background:var(--bg);color:var(--ink)}
     <div class="gift"><span>мой подарок за бинго:</span><div class="ce gift-t" id="gift" contenteditable="true" role="textbox" aria-label="Подарок за бинго" data-ph="впиши подарок"></div></div>
   </div>
   <p class="bstat" id="bstat" aria-live="polite"></p>
-  <div class="bbtn"><button type="button" class="btn" id="bprint">распечатать карту</button><button type="button" class="btn2" id="bclear">очистить</button></div>
+  <div class="bbtn"><button type="button" class="btn" id="bprint">скачать карту в PDF</button><button type="button" class="btn2" id="bclear">очистить</button></div>
   <p class="bnote">Желания сохраняются в этом браузере на этом устройстве</p>
 </div>
 <main class="wrap">
@@ -402,7 +402,22 @@ const k=st.d.filter(Boolean).length;document.getElementById('bstat').textContent
 bg.addEventListener('input',e=>{const c=e.target.closest('.cell');if(!c)return;st.w[cells.indexOf(c)]=e.target.textContent;save()});
 bg.addEventListener('click',e=>{const b=e.target.closest('.ok');if(!b)return;const c=b.closest('.cell'),i=cells.indexOf(c);st.d[i]=st.d[i]?0:1;c.classList.toggle('done',!!st.d[i]);b.setAttribute('aria-pressed',!!st.d[i]);save();check()});
 gift.addEventListener('input',()=>{st.g=gift.textContent;save()});
-document.getElementById('bprint').addEventListener('click',()=>{try{window.print()}catch(e){}});
+const loadJS=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+document.getElementById('bprint').addEventListener('click',async e=>{const btn=e.currentTarget,lbl=btn.textContent;btn.disabled=true;btn.textContent='готовлю PDF…';
+try{
+if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+const el=document.getElementById('bingo');const prevW=el.style.width,prevM=el.style.maxWidth;el.style.width='680px';el.style.maxWidth='none';
+let st=document.getElementById('pdfmode-css');if(!st){st=document.createElement('style');st.id='pdfmode-css';st.textContent='#bingo.pdfmode .ok{display:none!important}#bingo.pdfmode .ce:empty::before{content:""!important}#bingo.pdfmode{border-radius:0!important}';document.head.appendChild(st)}
+el.classList.add('pdfmode');
+let cv;try{cv=await html2canvas(el,{scale:2,backgroundColor:null,useCORS:true,windowWidth:1200})}finally{el.classList.remove('pdfmode');el.style.width=prevW;el.style.maxWidth=prevM}
+const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+const pw=210,ph=297,m=12,w=pw-2*m,h=w*cv.height/cv.width,hh=Math.min(h,ph-2*m),ww=hh*cv.width/cv.height;
+pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(pw-ww)/2,(ph-hh)/2,ww,hh);
+pdf.save('new-era-board-bingo-2027.pdf');
+}catch(err){try{window.print()}catch(e){}}
+finally{btn.disabled=false;btn.textContent=lbl}});
 document.getElementById('bclear').addEventListener('click',()=>{st=blank();cells.forEach(c=>{c.querySelector('.ce').textContent='';c.classList.remove('done','line')});gift.textContent='';save();check()});
 check();
 {const pr=pk.querySelector('[aria-pressed=true]');if(pr)document.getElementById('cn').textContent=pr.textContent}
